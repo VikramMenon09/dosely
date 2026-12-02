@@ -85,7 +85,7 @@ export default function PatientsScreen({ patients, onSelect, onAdd, doseLog }) {
                 const totalMeds  = patient.medicines.length;
                 const nowMins    = new Date().getHours() * 60 + new Date().getMinutes();
                 const pendingCount = patient.medicines.flatMap(m =>
-                  m.times.map((t, idx) => ({ key: `${patient.id}-${m.id}-${t}-${idx}`, mins: toMins(t) }))
+                  m.times.map((t, idx) => ({ key: doseKey(patient.id, m.id, t, idx), mins: toMins(t) }))
                 ).filter(d => !doseLog[d.key] && d.mins >= nowMins - 5).length;
 
                 return (

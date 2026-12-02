@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { MOCK_PATIENTS, USERS } from './data/mockData';
-import { toMins, doseKey } from './utils/helpers';
+import { toMins, doseKey, localDateKey } from './utils/helpers';
 
 import SplashScreen from './components/screens/SplashScreen';
 import LoginScreen from './components/screens/LoginScreen';
@@ -29,6 +29,20 @@ export default function App() {
 
   const { toasts, showToast, dismissToast } = useToast();
   const notifiedRef = useRef(new Set());
+  const [displayDate, setDisplayDate] = useState(() => localDateKey());
+  useEffect(() => {
+    const midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    const refreshDate = () => setDisplayDate(localDateKey());
+    const timer = setTimeout(refreshDate, Math.max(1, midnight.getTime() - Date.now()));
+    window.addEventListener('focus', refreshDate);
+    document.addEventListener('visibilitychange', refreshDate);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('focus', refreshDate);
+      document.removeEventListener('visibilitychange', refreshDate);
+    };
+  }, [displayDate]);
 
   // ── Mark dose ──────────────────────────────────────────────
   const markDose = useCallback((key, status) => {
@@ -102,7 +116,7 @@ export default function App() {
       patients.forEach(p => {
         p.medicines.forEach(m => {
           m.times.forEach((t, i) => {
-            const key = doseKey(p.id, m.id, t, i);
+            const key = doseKey(p.id, m.id, t, i, now);
             const doseMins = toMins(t);
 
             // Auto-mark missed (> 30 min past and still unlogged)
@@ -153,7 +167,7 @@ export default function App() {
   const alertCount = patients.reduce((acc, p) => {
     const overdue = p.medicines.flatMap(m =>
       m.times.filter((t, i) => {
-        const key = doseKey(p.id, m.id, t, i);
+        const key = doseKey(p.id, m.id, t, i, now);
         return toMins(t) < nowMins - 5 && !doseLog[key];
       })
     ).length;
