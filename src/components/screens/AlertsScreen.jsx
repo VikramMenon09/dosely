@@ -1,5 +1,5 @@
 import TopNav from '../layout/TopNav';
-import { timeLabel, toMins, stockStatus, formatRelativeTime } from '../../utils/helpers';
+import { doseKey, timeLabel, toMins, stockStatus, formatRelativeTime } from '../../utils/helpers';
 
 function SectionLabel({ children, count, color }) {
   return (
@@ -57,7 +57,7 @@ export default function AlertsScreen({ patients, doseLog }) {
   patients.forEach(p => {
     p.medicines.forEach(m => {
       m.times.forEach((t, i) => {
-        const key  = `${p.id}-${m.id}-${t}-${i}`;
+        const key  = doseKey(p.id, m.id, t, i, now);
         const mins = toMins(t);
         if (!doseLog[key]) {
           const item = { patient: p, medicine: m, time: t, mins, key };
